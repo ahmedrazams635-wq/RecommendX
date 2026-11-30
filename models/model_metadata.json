@@ -1,0 +1,15 @@
+{
+  "selected_model_name": "Hybrid (cf_weight=0.2)",
+  "cf_weight": 0.2,
+  "content_weight": 0.8,
+  "n_users": 300,
+  "n_movies": 500,
+  "n_ratings": 20805,
+  "n_train_ratings": 16639,
+  "n_test_ratings": 4166,
+  "default_top_k": 10,
+  "eval_k_values": [
+    5,
+    10
+  ]
+}
