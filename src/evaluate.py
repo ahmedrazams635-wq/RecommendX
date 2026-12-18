@@ -72,11 +72,14 @@ def evaluate_recommender(
     """Evaluate a recommender for a set of users against held-out relevant movies.
 
     `recommend_fn(user_id, top_k)` must return an ordered list of movie_ids.
-    Returns {"precision": {k: mean_precision}, "recall": {k: mean_recall}}.
+    Returns {"precision": {k: mean_precision}, "recall": {k: mean_recall}}
+    plus `n_users_evaluated`, the number of users that were actually scored
+    (users with no relevant held-out movie are skipped and not counted).
     """
     max_k = max(k_values)
     precisions: dict[int, list[float]] = {k: [] for k in k_values}
     recalls: dict[int, list[float]] = {k: [] for k in k_values}
+    evaluated_users: set[int] = set()
 
     for user_id in user_ids:
         relevant = set(
@@ -88,6 +91,7 @@ def evaluate_recommender(
         )
         if not relevant:
             continue
+        evaluated_users.add(user_id)
         recommended = recommend_fn(user_id, max_k)
         for k in k_values:
             p, r = precision_recall_at_k(recommended, relevant, k)
@@ -97,5 +101,5 @@ def evaluate_recommender(
     return {
         "precision": {k: float(np.mean(v)) if v else 0.0 for k, v in precisions.items()},
         "recall": {k: float(np.mean(v)) if v else 0.0 for k, v in recalls.items()},
-        "n_users_evaluated": len({u for u in user_ids if u is not None}),
+        "n_users_evaluated": len(evaluated_users),
     }

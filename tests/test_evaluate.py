@@ -97,3 +97,17 @@ def test_evaluate_recommender_skips_users_with_no_relevant_items():
     metrics = evaluate_recommender(recommend, test_ratings, [1], k_values=[5])
     assert metrics["precision"][5] == 0.0
     assert metrics["recall"][5] == 0.0
+
+
+def test_evaluate_recommender_counts_only_users_actually_scored():
+    test_ratings = pd.DataFrame(
+        [
+            {"user_id": 1, "movie_id": 10, "rating": 5},
+            {"user_id": 2, "movie_id": 20, "rating": 2},  # below threshold: skipped
+        ]
+    )
+
+    metrics = evaluate_recommender(
+        lambda user_id, k: [10], test_ratings, [1, 2, 3], k_values=[1]
+    )
+    assert metrics["n_users_evaluated"] == 1
